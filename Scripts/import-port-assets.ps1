@@ -61,6 +61,9 @@ Copy-SpriteSet "sFFS_Tiles_"      (Join-Path $destRoot "Fredsweeper\Sprites\sFFS
 Copy-SpriteSet "sFFS_TilesSmall_" (Join-Path $destRoot "Fredsweeper\Sprites\sFFS_TilesSmall") 15
 Copy-SpriteSet "sFontGameboy_"    (Join-Path $destRoot "Fredsweeper\Fonts\sFontGameboy")      80
 Copy-SpriteSet "sCC_Cupcake_"     (Join-Path $destRoot "CupcakeClicker\Sprites\sCC_Cupcake")  4
+Copy-SpriteSet "sMManiac_BG_"     (Join-Path $destRoot "MusicManiac\Sprites\sMManiac_BG")      1
+Copy-SpriteSet "sMManiac_MusicMan_" (Join-Path $destRoot "MusicManiac\Sprites\sMManiac_MusicMan") 6
+Copy-SpriteSet "sMManiac_Note_"   (Join-Path $destRoot "MusicManiac\Sprites\sMManiac_Note")    4
 
 New-Item -ItemType Directory -Force -Path (Join-Path $destRoot "Fredsweeper\Audio") | Out-Null
 foreach ($name in @("sfxBitCrunch.ogg", "sfxBitExplosion.ogg", "sfxBitPlace.ogg")) {
@@ -86,6 +89,22 @@ if ($ffmpeg) {
 }
 else {
     Write-Warning "ffmpeg not found; keeping existing CAF files and skipping audio conversion"
+}
+
+# Music Maniac follows mus_Carnie. AAC in M4A is natively supported by iOS and
+# much smaller than PCM CAF; the OGG source stays for provenance.
+$musicRoot = Join-Path $destRoot "MusicManiac\Audio"
+New-Item -ItemType Directory -Force -Path $musicRoot | Out-Null
+$musicOggSource = Join-Path $soundRoot "mus_Carnie.ogg"
+if (-not (Test-Path -LiteralPath $musicOggSource)) { throw "Missing music: $musicOggSource" }
+Copy-Item -LiteralPath $musicOggSource -Destination (Join-Path $musicRoot "mus_Carnie.ogg") -Force
+if ($ffmpeg) {
+    & $ffmpeg.Source -y -loglevel error -i (Join-Path $musicRoot "mus_Carnie.ogg") -c:a aac -b:a 128k -ar 44100 (Join-Path $musicRoot "mus_Carnie.m4a")
+    if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed converting mus_Carnie.ogg" }
+    Write-Host "Sounds: mus_Carnie.m4a generated"
+}
+else {
+    Write-Warning "ffmpeg not found; keeping existing M4A music and skipping conversion"
 }
 
 # Room previews are the one export that needs the UMT GUI renderer. If a fresh
@@ -123,7 +142,9 @@ $referenceGml = @(
     "gml_Object_oMinigame_GoldenFazsweep_Create_0.gml",
     "gml_Object_oMinigame_GoldenFazsweep_Draw_0.gml",
     "gml_Object_oMinigame_CupcakeClicker_Create_0.gml",
-    "gml_Object_oMinigame_CupcakeClicker_Draw_0.gml"
+    "gml_Object_oMinigame_CupcakeClicker_Draw_0.gml",
+    "gml_Object_oMinigame_MusicManiac_Create_0.gml",
+    "gml_Object_oMinigame_MusicManiac_Draw_0.gml"
 )
 foreach ($name in $referenceGml) {
     $from = Join-Path $codeRoot $name

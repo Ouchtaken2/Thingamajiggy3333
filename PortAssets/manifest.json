@@ -10,7 +10,7 @@
     "vanillaCodeDirectory": "Code/Vanilla-2.2.2",
     "assemblyDirectory": "../frickbears3-4ld-v2.2.2/Open AI stuff",
     "textureGroupsGlob": "../frickbears3-4ld-v2.2.2/texgroup_*",
-    "roomsNote": "Room previews are legacy 2.1.5 exports; GUI-only 2.2 refresh pending"
+    "roomsNote": "Room previews refreshed from the 2.2.2 Export_Rooms set; importer keeps the previous set when that export is absent"
   },
   "rooms": {
     "office": "Rooms/Office.png",
@@ -165,6 +165,52 @@
           "id": "explosion",
           "file": "Fredsweeper/Audio/sfxBitExplosion.caf",
           "sourceFile": "Fredsweeper/Audio/sfxBitExplosion.ogg"
+        }
+      ]
+    },
+    "musicManiac": {
+      "displayName": "Music Maniac",
+      "surfaceWidth": 640,
+      "surfaceHeight": 360,
+      "boardWidth": 1,
+      "boardHeight": 1,
+      "tileSize": 1,
+      "mines": 0,
+      "code": {
+        "create": "Code/Vanilla-2.2.2/gml_Object_oMinigame_MusicManiac_Create_0.gml",
+        "draw": "Code/Vanilla-2.2.2/gml_Object_oMinigame_MusicManiac_Draw_0.gml"
+      },
+      "spriteSets": [
+        {
+          "id": "background",
+          "folder": "MusicManiac/Sprites/sMManiac_BG",
+          "framePrefix": "sMManiac_BG_",
+          "frameCount": 1
+        },
+        {
+          "id": "musicMan",
+          "folder": "MusicManiac/Sprites/sMManiac_MusicMan",
+          "framePrefix": "sMManiac_MusicMan_",
+          "frameCount": 6
+        },
+        {
+          "id": "note",
+          "folder": "MusicManiac/Sprites/sMManiac_Note",
+          "framePrefix": "sMManiac_Note_",
+          "frameCount": 4
+        }
+      ],
+      "fontSets": [],
+      "audio": [
+        {
+          "id": "music",
+          "file": "MusicManiac/Audio/mus_Carnie.m4a",
+          "sourceFile": "MusicManiac/Audio/mus_Carnie.ogg"
+        },
+        {
+          "id": "reveal",
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
         }
       ]
     }

@@ -10,13 +10,16 @@ final class PortAudioPlayer {
     static let shared = PortAudioPlayer()
 
     private var players: [URL: [AVAudioPlayer]] = [:]
-    private var sessionReady = false
+    private static var sessionReady = false
 
     private init() {
-        configureSession()
+        Self.prepareSession()
     }
 
-    private func configureSession() {
+    /// Shared by the one-shot SFX player and the looping music player so they
+    /// do not fight over the app's audio session.
+    static func prepareSession() {
+        guard !sessionReady else { return }
         let session = AVAudioSession.sharedInstance()
         do {
             // Ambient + mixWithOthers avoids interrupting the 2.1.5 web game
@@ -31,7 +34,7 @@ final class PortAudioPlayer {
     }
 
     func play(id: String, in minigameID: String, volume: Float = 0.7) {
-        guard sessionReady else { return }
+        guard Self.sessionReady else { return }
         guard let url = PortManifestStore.shared.audioURL(id, in: minigameID) else {
             DiagnosticLog.shared.add("audio asset '\(id)' missing from manifest",
                                      level: "WARN", source: "native")

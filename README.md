@@ -152,8 +152,10 @@ refreshed from the **2.2.2** package (`../frickbears3-4ld-v2.2.2`):
 - `Fredsweeper/` — tile sprites, font frames, three source `.ogg` SFX and their
   iOS-ready `.caf` conversions
 - `CupcakeClicker/` — four recovered cupcake sprite frames
-- `Rooms/` — office/minigame room images (legacy 2.1.5 previews; the 2.2 room
-  exporter needs the UMT GUI renderer and is a manual step)
+- `MusicManiac/` — background, Music Man and note frames plus `mus_Carnie`
+  (OGG source and smaller iOS-ready M4A)
+- `Rooms/` — office/minigame room images refreshed from the 2.2.2 export; the
+  importer keeps the previous set if a fresh `Export_Rooms` is unavailable
 
 The full ~1 GB dump stays on your PC. To regenerate the source exports with
 UndertaleModTool CLI 0.9.2.0 and then refresh this curated slice, run:
@@ -173,17 +175,18 @@ are the foundation for the true native 2.2 port; they do not change the shipped
 web build's version.
 
 `App/FredsweeperModel.swift`, `CupcakeClickerView.swift`,
-`PixelArtRenderer.swift`, `PortAudioPlayer.swift` and
-`FredsweeperViewController.swift` are the first native slice. They provide
-CoreGraphics renderers for both Fredsweeper boards and Cupcake Clicker, read
-`manifest.json` at runtime, use the recovered tile/font frames, honour the
-configured touch scheme and board scale, and port the custom `Code/Reference`
-Fredsweeper logic (safe first click, flood fill, flags, chord preview and
-win/death reset). The demo screen has a **Fredsweeper / Golden / Cupcake**
-switcher and is exposed as the **2.2 DEMO** button; the underlying web game is
-paused while it is open. The recovered `.ogg` effects are kept as source files
-and converted to `.caf` by `Scripts/import-port-assets.ps1`, so native
-reveal/chord/flag/explosion sounds work alongside haptics.
+`MusicManiacView.swift`, `PixelArtRenderer.swift`, `PortAudioPlayer.swift`,
+`PortMusicPlayer.swift` and `FredsweeperViewController.swift` are the first
+native slice. They provide CoreGraphics renderers for both Fredsweeper boards,
+Cupcake Clicker and Music Maniac, read `manifest.json` at runtime, use the
+recovered sprite/font frames, honour the configured touch scheme and board
+scale, and port the custom `Code/Reference` Fredsweeper logic (safe first
+click, flood fill, flags, chord preview and win/death reset). The demo screen
+has a **Fred / Gold / Cake / Music** switcher and is exposed as the **2.2 DEMO**
+button; the underlying web game is paused while it is open. Recovered `.ogg`
+effects are kept as source files and converted to `.caf` by
+`Scripts/import-port-assets.ps1`; `mus_Carnie` is converted to `.m4a`, so
+native one-shot sounds and looping music work alongside haptics.
 
 ---
 

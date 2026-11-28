@@ -4,12 +4,20 @@ import UIKit
 /// entry point: the 2.1.5 web game stays bundled and untouched underneath.
 final class FredsweeperViewController: UIViewController {
 
+    private enum Mode: Int, Equatable {
+        case fredsweeper
+        case golden
+        case cupcake
+        case music
+    }
+
     var onDismiss: (() -> Void)?
 
     private let fredsweeperView = FredsweeperView()
     private let cupcakeView = CupcakeClickerView()
+    private let musicView = MusicManiacView()
     private let gameContainer = UIView()
-    private let modeControl = UISegmentedControl(items: ["Fredsweeper", "Golden", "Cupcake"])
+    private let modeControl = UISegmentedControl(items: ["Fred", "Gold", "Cake", "Music"])
     private let tilesLabel = UILabel()
     private let timerLabel = UILabel()
     private let flagButton = UIButton(type: .system)
@@ -20,10 +28,14 @@ final class FredsweeperViewController: UIViewController {
 
     private let scheme = AppConfigStore.shared.fredsweeperScheme
     private var flagModeOn = false
-    private var currentMode = 0
+    private var currentMode: Mode = .fredsweeper
 
-    private var activeGameView: NativeMinigameView? {
-        currentMode == 2 ? cupcakeView : fredsweeperView
+    private var activeGameView: NativeMinigameView {
+        switch currentMode {
+        case .cupcake: return cupcakeView
+        case .music: return musicView
+        case .fredsweeper, .golden: return fredsweeperView
+        }
     }
 
     override var prefersStatusBarHidden: Bool { true }
@@ -41,38 +53,38 @@ final class FredsweeperViewController: UIViewController {
         buildHeader()
         buildGameView()
         buildControls()
-        selectMode(0)
+        selectMode(.fredsweeper)
         updateStatusLabel()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        activeGameView?.suspend()
+        activeGameView.suspend()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        activeGameView?.resume()
+        activeGameView.resume()
     }
 
     /// Called by GameViewController while this modal is active so app
     /// backgrounding does not resume the web game underneath.
     func gameViewSuspend() {
-        activeGameView?.suspend()
+        activeGameView.suspend()
     }
 
     func gameViewResume() {
-        activeGameView?.resume()
+        activeGameView.resume()
     }
 
-    private func minigameID(for segment: Int) -> String {
-        segment == 0 ? "fredsweeper" : "goldenFredsweeper"
+    private func minigameID(for mode: Mode) -> String {
+        mode == .golden ? "goldenFredsweeper" : "fredsweeper"
     }
 
     // MARK: - Layout
 
     private func buildHeader() {
-        modeControl.selectedSegmentIndex = currentMode
+        modeControl.selectedSegmentIndex = currentMode.rawValue
         modeControl.addTarget(self, action: #selector(modeChanged(_:)), for: .valueChanged)
         modeControl.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(modeControl)
@@ -115,6 +127,10 @@ final class FredsweeperViewController: UIViewController {
             self?.tilesLabel.text = "HI: \(hiScore)"
             self?.timerLabel.text = "x5: \(tokens)  score \(score)"
         }
+        musicView.onStatusChanged = { [weak self] beat, offset in
+            self?.tilesLabel.text = "Beat: \(beat)"
+            self?.timerLabel.text = String(format: "Offset: %.2f", offset)
+        }
 
         gameContainer.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(gameContainer)
@@ -139,24 +155,36 @@ final class FredsweeperViewController: UIViewController {
         ])
     }
 
-    private func selectMode(_ mode: Int) {
+    private func selectMode(_ mode: Mode) {
         currentMode = mode
-        modeControl.selectedSegmentIndex = mode
-        flagButton.isHidden = mode == 2
-        cursorPad?.isHidden = mode == 2
+        modeControl.selectedSegmentIndex = mode.rawValue
+        let hidesFredControls = (mode == .cupcake || mode == .music)
+        flagButton.isHidden = hidesFredControls
+        cursorPad?.isHidden = hidesFredControls
         updateStatusLabel()
 
-        if mode == 2 {
-            fredsweeperView.suspend()
+        let views: [Mode: NativeMinigameView] = [
+            .fredsweeper: fredsweeperView,
+            .golden: fredsweeperView,
+            .cupcake: cupcakeView,
+            .music: musicView
+        ]
+        for (candidate, gameView) in views where candidate != mode {
+            gameView.suspend()
+        }
+
+        switch mode {
+        case .cupcake:
             installGameView(cupcakeView)
             cupcakeView.configure()
-            cupcakeView.resume()
-        } else {
-            cupcakeView.suspend()
+        case .music:
+            installGameView(musicView)
+            musicView.configure()
+        case .fredsweeper, .golden:
             installGameView(fredsweeperView)
             fredsweeperView.configure(minigameID: minigameID(for: mode))
-            fredsweeperView.resume()
         }
+        activeGameView.resume()
     }
 
     private func buildControls() {
@@ -258,9 +286,12 @@ final class FredsweeperViewController: UIViewController {
     }
 
     private func updateStatusLabel() {
-        if currentMode == 2 {
+        switch currentMode {
+        case .cupcake:
             statusLabel.text = "Tap the cupcake • 2.2 assets"
-        } else {
+        case .music:
+            statusLabel.text = "Tap on the beat • 2.2 assets"
+        case .fredsweeper, .golden:
             statusLabel.text = "\(scheme.title) • 2.2 assets"
         }
     }
@@ -268,7 +299,8 @@ final class FredsweeperViewController: UIViewController {
     // MARK: - Actions
 
     @objc private func modeChanged(_ sender: UISegmentedControl) {
-        selectMode(sender.selectedSegmentIndex)
+        let mode = Mode(rawValue: sender.selectedSegmentIndex) ?? .fredsweeper
+        selectMode(mode)
     }
 
     @objc private func flagToggleTapped() {
@@ -293,7 +325,7 @@ final class FredsweeperViewController: UIViewController {
     }
 
     @objc private func closeTapped() {
-        activeGameView?.suspend()
+        activeGameView.suspend()
         dismiss(animated: true) { [weak self] in
             self?.onDismiss?()
         }
