@@ -420,16 +420,28 @@ final class FredsweeperView: UIView {
         if let previewOrigin {
             let originPoint = boardPoint(previewOrigin)
             let result = board.chord(x: originPoint.x, y: originPoint.y)
-            if result.triggered { impactFeedback.impactOccurred() }
-            if result.mineHit { notifyFeedback.notificationOccurred(.error) }
+            if result.triggered {
+                playImpact()
+                PortAudioPlayer.shared.play(id: "chord", in: minigameID, volume: 0.55)
+            }
+            if result.mineHit {
+                playNotification(.error)
+                PortAudioPlayer.shared.play(id: "explosion", in: minigameID, volume: 0.9)
+            }
         } else if board.covers[index] == 1 {
             let result = board.reveal(x: point.x, y: point.y)
-            if result.changed { impactFeedback.impactOccurred() }
-            if result.mineHit { notifyFeedback.notificationOccurred(.error) }
+            if result.changed {
+                playImpact()
+                PortAudioPlayer.shared.play(id: "reveal", in: minigameID, volume: 0.55)
+            }
+            if result.mineHit {
+                playNotification(.error)
+                PortAudioPlayer.shared.play(id: "explosion", in: minigameID, volume: 0.9)
+            }
         }
 
         if board.phase == .won {
-            notifyFeedback.notificationOccurred(.success)
+            playNotification(.success)
         }
     }
 
@@ -437,8 +449,19 @@ final class FredsweeperView: UIView {
         guard let board else { return }
         let point = boardPoint(index)
         if board.toggleFlag(x: point.x, y: point.y) {
-            impactFeedback.impactOccurred()
+            playImpact()
+            PortAudioPlayer.shared.play(id: "flag", in: minigameID, volume: 0.5)
         }
+    }
+
+    private func playImpact() {
+        guard AppConfigStore.shared.hapticsEnabled else { return }
+        impactFeedback.impactOccurred()
+    }
+
+    private func playNotification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        guard AppConfigStore.shared.hapticsEnabled else { return }
+        notifyFeedback.notificationOccurred(type)
     }
 
     private func clearTouchState() {
@@ -455,7 +478,7 @@ final class FredsweeperView: UIView {
     /// Sticky FLAG mode used by `flagToggle` and the cursor scheme.
     func setFlagMode(_ enabled: Bool) {
         flagMode = enabled
-        impactFeedback.impactOccurred()
+        playImpact()
     }
 
     /// Two-thumb speed scheme: hold FLAG with one finger, tap with the other.
@@ -478,7 +501,7 @@ final class FredsweeperView: UIView {
         guard let board else { return }
         let point = boardPoint(board.cursorIndex)
         if board.toggleFlag(x: point.x, y: point.y) {
-            impactFeedback.impactOccurred()
+            playImpact()
         }
     }
 }

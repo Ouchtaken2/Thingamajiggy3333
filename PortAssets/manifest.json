@@ -56,19 +56,23 @@
       "audio": [
         {
           "id": "reveal",
-          "file": "Fredsweeper/Audio/sfxBitCrunch.ogg"
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
         },
         {
           "id": "chord",
-          "file": "Fredsweeper/Audio/sfxBitCrunch.ogg"
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
         },
         {
           "id": "flag",
-          "file": "Fredsweeper/Audio/sfxBitPlace.ogg"
+          "file": "Fredsweeper/Audio/sfxBitPlace.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitPlace.ogg"
         },
         {
           "id": "explosion",
-          "file": "Fredsweeper/Audio/sfxBitExplosion.ogg"
+          "file": "Fredsweeper/Audio/sfxBitExplosion.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitExplosion.ogg"
         }
       ]
     },
@@ -103,19 +107,23 @@
       "audio": [
         {
           "id": "reveal",
-          "file": "Fredsweeper/Audio/sfxBitCrunch.ogg"
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
         },
         {
           "id": "chord",
-          "file": "Fredsweeper/Audio/sfxBitCrunch.ogg"
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
         },
         {
           "id": "flag",
-          "file": "Fredsweeper/Audio/sfxBitPlace.ogg"
+          "file": "Fredsweeper/Audio/sfxBitPlace.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitPlace.ogg"
         },
         {
           "id": "explosion",
-          "file": "Fredsweeper/Audio/sfxBitExplosion.ogg"
+          "file": "Fredsweeper/Audio/sfxBitExplosion.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitExplosion.ogg"
         }
       ]
     }

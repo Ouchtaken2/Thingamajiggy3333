@@ -43,7 +43,10 @@ struct PortSpriteSet: Codable {
 
 struct PortAudioAsset: Codable {
     let id: String
+    /// Runtime file. iOS cannot decode OGG natively, so native code uses the
+    /// CAF copy generated from `sourceFile`.
     let file: String
+    let sourceFile: String?
 }
 
 /// Loads `PortAssets/manifest.json` from the app bundle and resolves asset URLs.

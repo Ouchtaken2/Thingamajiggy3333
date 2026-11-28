@@ -67,7 +67,25 @@ foreach ($name in @("sfxBitCrunch.ogg", "sfxBitExplosion.ogg", "sfxBitPlace.ogg"
     if (-not (Test-Path -LiteralPath $from)) { throw "Missing sound: $from" }
     Copy-Item -LiteralPath $from -Destination (Join-Path $destRoot "Fredsweeper\Audio") -Force
 }
-Write-Host "Sounds: 3 SFX copied"
+Write-Host "Sounds: 3 OGG SFX copied"
+
+# iOS cannot decode OGG natively. Generate uncompressed CAF copies for the
+# native player. The manifest points runtime code at these files; the OGG
+# sources remain in the bundle for provenance / future conversion changes.
+$audioRoot = Join-Path $destRoot "Fredsweeper\Audio"
+$ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if ($ffmpeg) {
+    foreach ($name in @("sfxBitCrunch", "sfxBitExplosion", "sfxBitPlace")) {
+        $source = Join-Path $audioRoot "$name.ogg"
+        $target = Join-Path $audioRoot "$name.caf"
+        & $ffmpeg.Source -y -loglevel error -i $source -c:a pcm_s16le -ar 44100 $target
+        if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed converting $name.ogg" }
+    }
+    Write-Host "Sounds: 3 iOS-ready CAF files generated"
+}
+else {
+    Write-Warning "ffmpeg not found; keeping existing CAF files and skipping audio conversion"
+}
 
 # Room previews are the one export that needs the UMT GUI renderer. If a fresh
 # Export_Rooms folder is available, use it; otherwise keep the existing legacy

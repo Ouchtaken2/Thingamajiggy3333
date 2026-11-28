@@ -149,7 +149,8 @@ refreshed from the **2.2.2** package (`../frickbears3-4ld-v2.2.2`):
   this is the native port's source of truth and is never overwritten
 - `Code/Vanilla-2.2.2/` — pristine 2.2.2 decompilation of the same seven code
   entries, for comparison only (see `Code/README.md`)
-- `Fredsweeper/` — tile sprites, font frames and three SFX
+- `Fredsweeper/` — tile sprites, font frames, three source `.ogg` SFX and their
+  iOS-ready `.caf` conversions
 - `Rooms/` — office/minigame room images (legacy 2.1.5 previews; the 2.2 room
   exporter needs the UMT GUI renderer and is a manual step)
 
@@ -177,8 +178,9 @@ uses the recovered tile/font frames, honours the configured touch scheme and
 board scale, and ports the custom `Code/Reference` board logic (safe first
 click, flood fill, flags, chord preview and win/death reset). It is exposed as
 the **2.2 DEMO** button; the underlying web game is paused while it is open.
-The bundled `.ogg` effects are indexed but not played yet, so this milestone
-uses haptics only.
+The recovered `.ogg` effects are kept as source files and converted to `.caf`
+by `Scripts/import-port-assets.ps1`, so native reveal/chord/flag/explosion
+sounds work alongside haptics.
 
 ---
 
