@@ -60,6 +60,7 @@ function Copy-SpriteSet {
 Copy-SpriteSet "sFFS_Tiles_"      (Join-Path $destRoot "Fredsweeper\Sprites\sFFS_Tiles")     17
 Copy-SpriteSet "sFFS_TilesSmall_" (Join-Path $destRoot "Fredsweeper\Sprites\sFFS_TilesSmall") 15
 Copy-SpriteSet "sFontGameboy_"    (Join-Path $destRoot "Fredsweeper\Fonts\sFontGameboy")      80
+Copy-SpriteSet "sCC_Cupcake_"     (Join-Path $destRoot "CupcakeClicker\Sprites\sCC_Cupcake")  4
 
 New-Item -ItemType Directory -Force -Path (Join-Path $destRoot "Fredsweeper\Audio") | Out-Null
 foreach ($name in @("sfxBitCrunch.ogg", "sfxBitExplosion.ogg", "sfxBitPlace.ogg")) {
@@ -120,7 +121,9 @@ $referenceGml = @(
     "gml_Object_oMinigame_FreddyFazsweep_Create_0.gml",
     "gml_Object_oMinigame_FreddyFazsweep_Draw_0.gml",
     "gml_Object_oMinigame_GoldenFazsweep_Create_0.gml",
-    "gml_Object_oMinigame_GoldenFazsweep_Draw_0.gml"
+    "gml_Object_oMinigame_GoldenFazsweep_Draw_0.gml",
+    "gml_Object_oMinigame_CupcakeClicker_Create_0.gml",
+    "gml_Object_oMinigame_CupcakeClicker_Draw_0.gml"
 )
 foreach ($name in $referenceGml) {
     $from = Join-Path $codeRoot $name

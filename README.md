@@ -147,10 +147,11 @@ refreshed from the **2.2.2** package (`../frickbears3-4ld-v2.2.2`):
 - `manifest.json` — logical asset index and board constants
 - `Code/Reference/` — Fredsweeper/minigame GML **with the iOS touch edits**;
   this is the native port's source of truth and is never overwritten
-- `Code/Vanilla-2.2.2/` — pristine 2.2.2 decompilation of the same seven code
-  entries, for comparison only (see `Code/README.md`)
+- `Code/Vanilla-2.2.2/` — pristine 2.2.2 decompilation of the reference entries
+  plus Cupcake Clicker, for comparison only (see `Code/README.md`)
 - `Fredsweeper/` — tile sprites, font frames, three source `.ogg` SFX and their
   iOS-ready `.caf` conversions
+- `CupcakeClicker/` — four recovered cupcake sprite frames
 - `Rooms/` — office/minigame room images (legacy 2.1.5 previews; the 2.2 room
   exporter needs the UMT GUI renderer and is a manual step)
 
@@ -171,16 +172,18 @@ The current IPA bundles the full web loader, so it works offline. These assets
 are the foundation for the true native 2.2 port; they do not change the shipped
 web build's version.
 
-`App/FredsweeperModel.swift`, `FredsweeperView.swift` and
-`FredsweeperViewController.swift` are the first native slice: a CoreGraphics
-renderer for both Fredsweeper boards that reads `manifest.json` at runtime,
-uses the recovered tile/font frames, honours the configured touch scheme and
-board scale, and ports the custom `Code/Reference` board logic (safe first
-click, flood fill, flags, chord preview and win/death reset). It is exposed as
-the **2.2 DEMO** button; the underlying web game is paused while it is open.
-The recovered `.ogg` effects are kept as source files and converted to `.caf`
-by `Scripts/import-port-assets.ps1`, so native reveal/chord/flag/explosion
-sounds work alongside haptics.
+`App/FredsweeperModel.swift`, `CupcakeClickerView.swift`,
+`PixelArtRenderer.swift`, `PortAudioPlayer.swift` and
+`FredsweeperViewController.swift` are the first native slice. They provide
+CoreGraphics renderers for both Fredsweeper boards and Cupcake Clicker, read
+`manifest.json` at runtime, use the recovered tile/font frames, honour the
+configured touch scheme and board scale, and port the custom `Code/Reference`
+Fredsweeper logic (safe first click, flood fill, flags, chord preview and
+win/death reset). The demo screen has a **Fredsweeper / Golden / Cupcake**
+switcher and is exposed as the **2.2 DEMO** button; the underlying web game is
+paused while it is open. The recovered `.ogg` effects are kept as source files
+and converted to `.caf` by `Scripts/import-port-assets.ps1`, so native
+reveal/chord/flag/explosion sounds work alongside haptics.
 
 ---
 

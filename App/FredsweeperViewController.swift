@@ -6,18 +6,25 @@ final class FredsweeperViewController: UIViewController {
 
     var onDismiss: (() -> Void)?
 
-    private let gameView = FredsweeperView()
-    private let modeControl = UISegmentedControl(items: ["Fredsweeper", "Golden"])
+    private let fredsweeperView = FredsweeperView()
+    private let cupcakeView = CupcakeClickerView()
+    private let gameContainer = UIView()
+    private let modeControl = UISegmentedControl(items: ["Fredsweeper", "Golden", "Cupcake"])
     private let tilesLabel = UILabel()
     private let timerLabel = UILabel()
     private let flagButton = UIButton(type: .system)
     private let statusLabel = UILabel()
     private let closeButton = UIButton(type: .system)
     private let controlsStack = UIStackView()
+    private var cursorPad: UIStackView?
 
     private let scheme = AppConfigStore.shared.fredsweeperScheme
     private var flagModeOn = false
     private var currentMode = 0
+
+    private var activeGameView: NativeMinigameView? {
+        currentMode == 2 ? cupcakeView : fredsweeperView
+    }
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -34,28 +41,28 @@ final class FredsweeperViewController: UIViewController {
         buildHeader()
         buildGameView()
         buildControls()
-        gameView.configure(minigameID: minigameID(for: currentMode))
+        selectMode(0)
         updateStatusLabel()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        gameView.suspend()
+        activeGameView?.suspend()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        gameView.resume()
+        activeGameView?.resume()
     }
 
     /// Called by GameViewController while this modal is active so app
     /// backgrounding does not resume the web game underneath.
     func gameViewSuspend() {
-        gameView.suspend()
+        activeGameView?.suspend()
     }
 
     func gameViewResume() {
-        gameView.resume()
+        activeGameView?.resume()
     }
 
     private func minigameID(for segment: Int) -> String {
@@ -89,7 +96,7 @@ final class FredsweeperViewController: UIViewController {
         NSLayoutConstraint.activate([
             modeControl.topAnchor.constraint(equalTo: headerTop, constant: 6),
             modeControl.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            modeControl.widthAnchor.constraint(equalToConstant: 300),
+            modeControl.widthAnchor.constraint(equalToConstant: 360),
 
             tilesLabel.topAnchor.constraint(equalTo: modeControl.bottomAnchor, constant: 6),
             tilesLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
@@ -100,19 +107,56 @@ final class FredsweeperViewController: UIViewController {
     }
 
     private func buildGameView() {
-        gameView.translatesAutoresizingMaskIntoConstraints = false
-        gameView.onStatusChanged = { [weak self] tilesLeft, timer in
+        fredsweeperView.onStatusChanged = { [weak self] tilesLeft, timer in
             self?.tilesLabel.text = "Tiles: \(tilesLeft)"
             self?.timerLabel.text = FredsweeperBoard.formatTimer(timer)
         }
-        view.addSubview(gameView)
+        cupcakeView.onStatusChanged = { [weak self] score, tokens, hiScore in
+            self?.tilesLabel.text = "HI: \(hiScore)"
+            self?.timerLabel.text = "x5: \(tokens)  score \(score)"
+        }
+
+        gameContainer.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(gameContainer)
 
         NSLayoutConstraint.activate([
-            gameView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            gameView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            gameView.topAnchor.constraint(equalTo: tilesLabel.bottomAnchor, constant: 6),
-            gameView.bottomAnchor.constraint(equalTo: controlsStack.topAnchor, constant: -6)
+            gameContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            gameContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            gameContainer.topAnchor.constraint(equalTo: tilesLabel.bottomAnchor, constant: 6),
+            gameContainer.bottomAnchor.constraint(equalTo: controlsStack.topAnchor, constant: -6)
         ])
+    }
+
+    private func installGameView(_ gameView: UIView) {
+        gameContainer.subviews.forEach { $0.removeFromSuperview() }
+        gameView.translatesAutoresizingMaskIntoConstraints = false
+        gameContainer.addSubview(gameView)
+        NSLayoutConstraint.activate([
+            gameView.leadingAnchor.constraint(equalTo: gameContainer.leadingAnchor),
+            gameView.trailingAnchor.constraint(equalTo: gameContainer.trailingAnchor),
+            gameView.topAnchor.constraint(equalTo: gameContainer.topAnchor),
+            gameView.bottomAnchor.constraint(equalTo: gameContainer.bottomAnchor)
+        ])
+    }
+
+    private func selectMode(_ mode: Int) {
+        currentMode = mode
+        modeControl.selectedSegmentIndex = mode
+        flagButton.isHidden = mode == 2
+        cursorPad?.isHidden = mode == 2
+        updateStatusLabel()
+
+        if mode == 2 {
+            fredsweeperView.suspend()
+            installGameView(cupcakeView)
+            cupcakeView.configure()
+            cupcakeView.resume()
+        } else {
+            cupcakeView.suspend()
+            installGameView(fredsweeperView)
+            fredsweeperView.configure(minigameID: minigameID(for: mode))
+            fredsweeperView.resume()
+        }
     }
 
     private func buildControls() {
@@ -150,12 +194,13 @@ final class FredsweeperViewController: UIViewController {
             pad.alignment = .center
             pad.spacing = 8
 
-            pad.addArrangedSubview(controlButton("◀") { [weak self] in self?.gameView.moveCursor(dx: -1, dy: 0) })
-            pad.addArrangedSubview(controlButton("▲") { [weak self] in self?.gameView.moveCursor(dx: 0, dy: -1) })
-            pad.addArrangedSubview(controlButton("▼") { [weak self] in self?.gameView.moveCursor(dx: 0, dy: 1) })
-            pad.addArrangedSubview(controlButton("▶") { [weak self] in self?.gameView.moveCursor(dx: 1, dy: 0) })
-            pad.addArrangedSubview(controlButton("OPEN") { [weak self] in self?.gameView.activateCursor() })
+            pad.addArrangedSubview(controlButton("◀") { [weak self] in self?.fredsweeperView.moveCursor(dx: -1, dy: 0) })
+            pad.addArrangedSubview(controlButton("▲") { [weak self] in self?.fredsweeperView.moveCursor(dx: 0, dy: -1) })
+            pad.addArrangedSubview(controlButton("▼") { [weak self] in self?.fredsweeperView.moveCursor(dx: 0, dy: 1) })
+            pad.addArrangedSubview(controlButton("▶") { [weak self] in self?.fredsweeperView.moveCursor(dx: 1, dy: 0) })
+            pad.addArrangedSubview(controlButton("OPEN") { [weak self] in self?.fredsweeperView.activateCursor() })
             controlsStack.addArrangedSubview(pad)
+            cursorPad = pad
         }
 
         NSLayoutConstraint.activate([
@@ -213,39 +258,42 @@ final class FredsweeperViewController: UIViewController {
     }
 
     private func updateStatusLabel() {
-        statusLabel.text = "\(scheme.title) • 2.2 assets"
+        if currentMode == 2 {
+            statusLabel.text = "Tap the cupcake • 2.2 assets"
+        } else {
+            statusLabel.text = "\(scheme.title) • 2.2 assets"
+        }
     }
 
     // MARK: - Actions
 
     @objc private func modeChanged(_ sender: UISegmentedControl) {
-        currentMode = sender.selectedSegmentIndex
-        gameView.configure(minigameID: minigameID(for: currentMode))
+        selectMode(sender.selectedSegmentIndex)
     }
 
     @objc private func flagToggleTapped() {
         flagModeOn.toggle()
         flagButton.setTitle(flagModeOn ? "FLAG: ON" : "FLAG: OFF", for: .normal)
         flagButton.tintColor = flagModeOn ? .systemYellow : .white
-        gameView.setFlagMode(flagModeOn)
+        fredsweeperView.setFlagMode(flagModeOn)
     }
 
     @objc private func flagHoldDown() {
-        gameView.setFlagHeld(true)
+        fredsweeperView.setFlagHeld(true)
         flagButton.tintColor = .systemYellow
     }
 
     @objc private func flagHoldUp() {
-        gameView.setFlagHeld(false)
+        fredsweeperView.setFlagHeld(false)
         flagButton.tintColor = .white
     }
 
     @objc private func flagCursorTapped() {
-        gameView.toggleFlagAtCursor()
+        fredsweeperView.toggleFlagAtCursor()
     }
 
     @objc private func closeTapped() {
-        gameView.suspend()
+        activeGameView?.suspend()
         dismiss(animated: true) { [weak self] in
             self?.onDismiss?()
         }

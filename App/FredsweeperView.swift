@@ -4,7 +4,7 @@ import UIKit
 /// It intentionally draws the original 160x144 minigame surface, then scales
 /// that surface to fit while preserving pixel art with nearest-neighbour
 /// interpolation.
-final class FredsweeperView: UIView {
+final class FredsweeperView: UIView, NativeMinigameView {
 
     var onStatusChanged: ((_ tilesLeft: Int, _ timer: TimeInterval) -> Void)?
     var showInternalHUD = true
@@ -15,7 +15,7 @@ final class FredsweeperView: UIView {
     private var surfaceWidth: CGFloat = 160
     private var surfaceHeight: CGFloat = 144
     private var sprites: [CGImage] = []
-    private var fontFrames: [CGImage] = []
+    private var font = PixelFont(frames: [])
 
     private var displayLink: CADisplayLink?
     private var origin = CGPoint.zero
@@ -69,7 +69,7 @@ final class FredsweeperView: UIView {
             surfaceHeight = 144
             board = FredsweeperBoard(width: 10, height: 8, tileSize: 16, mines: 10)
             sprites = []
-            fontFrames = []
+            font = PixelFont(frames: [])
             publishStatus()
             setNeedsDisplay()
             return
@@ -86,11 +86,11 @@ final class FredsweeperView: UIView {
 
         let tileSetID = minigame.spriteSets.contains(where: { $0.id == "tiles" }) ? "tiles" : "tilesSmall"
         sprites = loadImages(PortManifestStore.shared.spriteURLs(tileSetID, in: minigameID))
-        fontFrames = loadImages(PortManifestStore.shared.fontURLs("gameboy", in: minigameID))
+        font = PixelFont(frames: loadImages(PortManifestStore.shared.fontURLs("gameboy", in: minigameID)))
 
         DiagnosticLog.shared.add(
             "native \(minigameID): board \(minigame.boardWidth)x\(minigame.boardHeight), " +
-            "mines \(minigame.mines), tile frames \(sprites.count), font frames \(fontFrames.count)",
+            "mines \(minigame.mines), tile frames \(sprites.count), font frames \(font.frames.count)",
             source: "native"
         )
 
@@ -257,55 +257,10 @@ final class FredsweeperView: UIView {
         context.fill(CGRect(x: 0, y: 0, width: surfaceWidth, height: 16))
 
         let light = UIColor(red: 224/255, green: 248/255, blue: 208/255, alpha: 1)
-        drawPixelText(context, "Tiles: \(board.tilesLeft)", at: CGPoint(x: 2, y: 4), color: light)
+        font.draw("Tiles: \(board.tilesLeft)", at: CGPoint(x: 2, y: 4), in: context, color: light)
 
         let timer = FredsweeperBoard.formatTimer(board.timer)
-        let timerX = 158 - pixelTextWidth(timer)
-        drawPixelText(context, timer, at: CGPoint(x: timerX, y: 4), color: light)
-    }
-
-    private func pixelGlyphIndex(_ character: Character) -> Int? {
-        guard let scalar = String(character).unicodeScalars.first?.value else { return nil }
-        if scalar >= 65 && scalar <= 90 { return Int(scalar - 65) }
-        if scalar >= 97 && scalar <= 122 { return 32 + Int(scalar - 97) }
-        if scalar >= 48 && scalar <= 57 { return 64 + Int(scalar - 48) }
-        if scalar == 58 { return 77 }
-        return 79
-    }
-
-    private func pixelGlyphWidth(_ character: Character) -> CGFloat {
-        guard let index = pixelGlyphIndex(character), index < fontFrames.count else { return 4 }
-        return CGFloat(fontFrames[index].width)
-    }
-
-    private func pixelTextWidth(_ text: String) -> CGFloat {
-        guard !fontFrames.isEmpty else { return CGFloat(text.count * 5) }
-        let total = text.reduce(CGFloat(0)) { $0 + pixelGlyphWidth($1) + 1 }
-        return max(0, total - 1)
-    }
-
-    private func drawPixelText(_ context: CGContext, _ text: String, at point: CGPoint, color: UIColor) {
-        if fontFrames.isEmpty {
-            NSString(string: text).draw(at: point, withAttributes: [
-                .font: UIFont.systemFont(ofSize: 7, weight: .bold),
-                .foregroundColor: color
-            ])
-            return
-        }
-
-        var cursorX = point.x
-        for character in text {
-            guard let index = pixelGlyphIndex(character), index < fontFrames.count else {
-                cursorX += 4
-                continue
-            }
-            let image = fontFrames[index]
-            let glyphWidth = CGFloat(image.width)
-            let glyphHeight = CGFloat(image.height)
-            let glyphY = point.y + max(0, (7 - glyphHeight) / 2)
-            context.draw(image, in: CGRect(x: cursorX, y: glyphY, width: glyphWidth, height: glyphHeight))
-            cursorX += glyphWidth + 1
-        }
+        font.draw(timer, at: CGPoint(x: 158 - font.width(of: timer), y: 4), in: context, color: light)
     }
 
     // MARK: - Touch schemes

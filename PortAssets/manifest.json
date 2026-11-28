@@ -126,6 +126,47 @@
           "sourceFile": "Fredsweeper/Audio/sfxBitExplosion.ogg"
         }
       ]
+    },
+    "cupcakeClicker": {
+      "displayName": "Cupcake Clicker",
+      "surfaceWidth": 160,
+      "surfaceHeight": 144,
+      "boardWidth": 1,
+      "boardHeight": 1,
+      "tileSize": 1,
+      "mines": 0,
+      "code": {
+        "create": "Code/Vanilla-2.2.2/gml_Object_oMinigame_CupcakeClicker_Create_0.gml",
+        "draw": "Code/Vanilla-2.2.2/gml_Object_oMinigame_CupcakeClicker_Draw_0.gml"
+      },
+      "spriteSets": [
+        {
+          "id": "cupcake",
+          "folder": "CupcakeClicker/Sprites/sCC_Cupcake",
+          "framePrefix": "sCC_Cupcake_",
+          "frameCount": 4
+        }
+      ],
+      "fontSets": [
+        {
+          "id": "gameboy",
+          "folder": "Fredsweeper/Fonts/sFontGameboy",
+          "framePrefix": "sFontGameboy_",
+          "frameCount": 80
+        }
+      ],
+      "audio": [
+        {
+          "id": "reveal",
+          "file": "Fredsweeper/Audio/sfxBitCrunch.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitCrunch.ogg"
+        },
+        {
+          "id": "explosion",
+          "file": "Fredsweeper/Audio/sfxBitExplosion.caf",
+          "sourceFile": "Fredsweeper/Audio/sfxBitExplosion.ogg"
+        }
+      ]
     }
   }
 }
